@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json.schemastore.org/json"
+  ,"version": 1,
+  "categories": {
+    "architecture_sdk": 25,
+    "bundling": 15,
+    "orchestration": 15,
+    "state": 10,
+    "platform_apis": 10,
+    "auth_http": 10,
+    "styling": 5,
+    "a11y_i18n": 5,
+    "testing": 5
+  },
+  "blockers": [
+    "missing_sdk",
+    "direct_platform_api",
+    "own_router_or_container",
+    "cra_react_scripts",
+    "manual_auth_http"
+  ],
+  "patterns": {
+    "requires_sdk_import": {
+      "globs": ["src/**/*.ts", "src/**/*.tsx"],
+      "includeMatch": ["athena-daas-sdk"],
+      "weight": 5
+    },
+    "forbid_platform_apis": {
+      "globs": ["src/**/*.{ts,tsx}", "tests/**/*.{ts,tsx}"]
+      ,"denyMatch": [
+        "localStorage\\.",
+        "sessionStorage\\.",
+        "document\\.cookie",
+        "navigator\\.(clipboard|share|geolocation)",
+        "Notification\\(",
+        "window\\.(open|history)",
+        "location\\.(assign|replace)"
+      ],
+      "weight": 10,
+      "blocker": true
+    },
+    "router_at_root": {
+      "globs": ["src/index.{ts,tsx}", "src/app/**/*.{ts,tsx}"]
+      ,"denyMatch": ["<BrowserRouter", "<HashRouter", "<Router>"]
+      ,"weight": 10,
+      "blocker": true
+    },
+    "memory_router_preferred": {
+      "globs": ["src/**/*.{ts,tsx}"]
+      ,"includeMatch": ["MemoryRouter|createMemoryRouter"],
+      "weight": 3
+    },
+    "browserrouter_with_basename": {
+      "globs": ["src/**/*.{ts,tsx}"]
+      ,"includeMatch": ["<BrowserRouter[^(]*basename=", "createBrowserRouter\(.*basename:"],
+      "weight": 3
+    },
+    "react_router_not_shared": {
+      "globs": ["**/*federation*.{js,ts,json}", "**/module-federation*.{js,ts,json}"]
+      ,"denyMatch": ["react-router"],
+      "weight": 10
+    },
+    "bundling_budgets": {
+      "note": "Verify gzipped sizes per route ≤ 100KB and total ≤ 300KB via bundle stats",
+      "weight": 15
+    },
+    "http_auth_manual": {
+      "globs": ["src/**/*.{ts,tsx}"]
+      ,"denyMatch": ["axios\\.create\\(", "Authorization:", "Bearer ", "fetch\\("],
+      "weight": 10,
+      "blocker": true
+    },
+    "structure_feature_first": {
+      "globs": ["src/**"]
+      ,"note": "Expect src/features/<page> with api/components/hooks/utils and src/shared for cross-feature",
+      "weight": 5
+    },
+    "styling_overuse": {
+      "globs": ["src/**/*.{ts,tsx}"]
+      ,"denyMatch": ["ThemeProvider", "#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})\b", "!important"],
+      "weight": 5
+    },
+    "esm_required": {
+      "globs": ["package.json"]
+      ,"includeMatch": ["\"type\": \"module\""],
+      "weight": 3
+    },
+    "ban_cra": {
+      "globs": ["package.json"]
+      ,"denyMatch": ["react-scripts"],
+      "weight": 10,
+      "blocker": true
+    },
+    "prefer_vitest": {
+      "globs": ["package.json"]
+      ,"includeMatch": ["vitest"],
+      "weight": 3
+    },
+    "rsbuild_preferred": {
+      "globs": ["package.json", "**/*build*.{js,ts}"]
+      ,"includeMatch": ["rsbuild"],
+      "weight": 3
+    }
+  }
+}
+
